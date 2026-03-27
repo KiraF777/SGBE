@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Sirdar Group — Governance Implementation Diagnostic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===================================================
+   SIRDAR BRAND TOKENS
+   Primary:  #DA0000 (Sirdar Red)
+   Black:    #000000
+   White:    #FFFFFF
+   Greys:    #1A1A1A / #2D2D2D / #4A4A4A / #888 / #C4C4C4 / #F0F0F0
+   =================================================== */
+:root {
+  --red:        #DA0000;
+  --red-dark:   #A80000;
+  --red-light:  #FF1A1A;
+  --red-tint:   #1A0000;
+  --red-muted:  rgba(218,0,0,.12);
+  --black:      #000000;
+  --off-black:  #0D0D0D;
+  --dark:       #1A1A1A;
+  --mid:        #2D2D2D;
+  --steel:      #4A4A4A;
+  --muted:      #888888;
+  --rule:       #2A2A2A;
+  --rule-light: #E8E8E8;
+  --light-bg:   #F5F5F5;
+  --white:      #FFFFFF;
+
+  --green:      #1A6B4A;
+  --green-tint: #0D1F17;
+  --green-lt:   #E8F5EF;
+  --amber:      #C98A00;
+  --amber-tint: #1A1200;
+  --amber-lt:   #FFF7E0;
+  --blue-info:  #1A4A8A;
+  --blue-lt:    #E8EFF8;
+
+  --font-head:  'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-body:  'Barlow', system-ui, sans-serif;
+
+  --radius:     4px;
+  --radius-md:  8px;
+  --radius-lg:  12px;
+  --shadow:     0 2px 12px rgba(0,0,0,.4);
+  --shadow-lg:  0 8px 40px rgba(0,0,0,.5);
+  --transition: .15s ease;
+}
+
+/* ===================================================
+   RESET
+   =================================================== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--light-bg);color:var(--dark);line-height:1.6;min-height:100vh}
+button{cursor:pointer;border:none;background:none;font-family:inherit}
+a{color:var(--red);text-decoration:none}
+input{font-family:inherit}
+
+/* ===================================================
+   LAYOUT
+   =================================================== */
+#app{display:flex;flex-direction:column;min-height:100vh}
+
+/* --- TOP BAR --- */
+.topbar{
+  background:var(--black);
+  height:60px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 2rem;
+  position:sticky;
+  top:0;
+  z-index:200;
+  border-bottom:2px solid var(--red);
+}
+.topbar-logo img{height:28px;display:block}
+.topbar-right{display:flex;align-items:center;gap:1rem}
+.topbar-progress{
+  font-family:var(--font-head);
+  font-size:.85rem;
+  font-weight:600;
+  letter-spacing:.08em;
+  color:var(--muted);
+  text-transform:uppercase;
+}
+.topbar-progress span{color:var(--white)}
+.btn-save{
+  background:transparent;
+  border:1px solid var(--steel);
+  color:var(--muted);
+  font-family:var(--font-head);
+  font-size:.78rem;
+  font-weight:600;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  padding:.35rem .9rem;
+  border-radius:var(--radius);
+  transition:border-color var(--transition),color var(--transition);
+}
+.btn-save:hover{border-color:var(--red);color:var(--white)}
+
+.main{flex:1;max-width:1080px;margin:0 auto;width:100%;padding:2rem 1.5rem 5rem}
+
+/* ===================================================
+   SCREEN: COVER
+   =================================================== */
+.cover-hero{
+  background:var(--black);
+  border-radius:var(--radius-lg);
+  padding:0;
+  margin-bottom:1.5rem;
+  overflow:hidden;
+  position:relative;
+}
+.cover-hero-inner{
+  padding:3.5rem 3.5rem 3rem;
+  position:relative;
+  z-index:2;
+}
+/* Mountain silhouette SVG accent in hero */
+.cover-hero-mountains{
+  position:absolute;
+  bottom:0;right:0;
+  width:55%;
+  height:100%;
+  opacity:.06;
+  pointer-events:none;
+}
+.cover-eyebrow{
+  font-family:var(--font-head);
+  font-size:.78rem;
+  font-weight:700;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--red);
+  margin-bottom:.75rem;
+  display:flex;
+  align-items:center;
+  gap:.6rem;
+}
+.cover-eyebrow::before{
+  content:'';display:block;width:24px;height:2px;background:var(--red);
+}
+.cover-title{
+  font-family:var(--font-head);
+  font-size:3.6rem;
+  font-weight:800;
+  line-height:1;
+  color:var(--white);
+  letter-spacing:-.01em;
+  text-transform:uppercase;
+  margin-bottom:1rem;
+}
+.cover-title em{color:var(--red);font-style:normal}
+.cover-subtitle{
+  font-size:1rem;
+  color:rgba(255,255,255,.55);
+  max-width:500px;
+  line-height:1.7;
+  margin-bottom:2.5rem;
+}
+.cover-stats{
+  display:flex;gap:2.5rem;flex-wrap:wrap;
+  border-top:1px solid rgba(255,255,255,.1);
+  padding-top:2rem;
+}
+.cover-stat-label{font-family:var(--font-head);font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:.2rem}
+.cover-stat-value{font-family:var(--font-head);font-size:1.4rem;font-weight:700;color:var(--white)}
+
+/* form card */
+.cover-form{
+  background:var(--white);
+  border-radius:var(--radius-lg);
+  padding:2rem 2.5rem;
+  margin-bottom:1.5rem;
+  border:1px solid var(--rule-light);
+}
+.cover-form h2{
+  font-family:var(--font-head);
+  font-size:1.4rem;font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  margin-bottom:1.5rem;
+  display:flex;align-items:center;gap:.75rem;
+}
+.cover-form h2::after{content:'';flex:1;height:1px;background:var(--rule-light)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.form-group{display:flex;flex-direction:column;gap:.35rem}
+.form-group label{
+  font-family:var(--font-head);font-size:.72rem;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--steel);
+}
+.form-group input[type="text"]{
+  border:1.5px solid var(--rule-light);
+  border-radius:var(--radius);
+  padding:.6rem .9rem;
+  font-size:.95rem;
+  color:var(--dark);
+  background:#fff;
+  outline:none;
+  transition:border-color var(--transition);
+}
+.form-group input[type="text"]:focus{border-color:var(--red)}
+
+.committees-box{
+  display:flex;align-items:flex-start;gap:.85rem;
+  padding:1rem 1.25rem;
+  background:var(--light-bg);
+  border:1.5px solid var(--rule-light);
+  border-radius:var(--radius);
+  cursor:pointer;
+  transition:border-color var(--transition),background var(--transition);
+  grid-column:1/-1;
+}
+.committees-box:hover{border-color:var(--red);background:#fff}
+.committees-box input[type="checkbox"]{
+  accent-color:var(--red);width:16px;height:16px;flex-shrink:0;margin-top:.2rem;
+}
+.committees-box-text{}
+.committees-box-title{font-size:.9rem;font-weight:600;color:var(--dark)}
+.committees-box-sub{font-size:.78rem;color:var(--muted);margin-top:.15rem}
+
+.btn-start{
+  background:var(--red);
+  color:var(--white);
+  font-family:var(--font-head);
+  font-size:1.05rem;
+  font-weight:700;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  padding:.85rem 2.5rem;
+  border-radius:var(--radius);
+  display:inline-flex;align-items:center;gap:.6rem;
+  transition:background var(--transition),transform var(--transition);
+  margin-top:.5rem;
+}
+.btn-start:hover{background:var(--red-dark);transform:translateY(-1px)}
+.btn-start svg{width:16px;height:16px}
+
+.cover-note{
+  background:var(--white);
+  border-left:3px solid var(--red);
+  border-radius:0 var(--radius) var(--radius) 0;
+  padding:1.25rem 1.75rem;
+  font-size:.88rem;
+  color:var(--steel);
+  line-height:1.7;
+}
+.cover-note strong{color:var(--dark)}
+
+/* ===================================================
+   SCREEN: QUESTIONNAIRE
+   =================================================== */
+#screen-questionnaire{display:flex;gap:1.75rem;animation:fadeUp .3s ease}
+
+/* sidebar nav */
+.section-nav{
+  width:210px;flex-shrink:0;
+  position:sticky;top:76px;
+  align-self:flex-start;
+}
+.section-nav-label{
+  font-family:var(--font-head);font-size:.65rem;font-weight:700;
+  letter-spacing:.18em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:.85rem;padding-left:.5rem;
+}
+.snav-list{list-style:none;display:flex;flex-direction:column;gap:2px}
+.snav-item button{
+  display:flex;align-items:center;gap:.6rem;width:100%;
+  padding:.55rem .75rem;border-radius:var(--radius);
+  font-family:var(--font-head);font-size:.9rem;font-weight:600;
+  letter-spacing:.04em;text-transform:uppercase;
+  color:var(--muted);text-align:left;
+  transition:background var(--transition),color var(--transition);
+}
+.snav-item button:hover{background:rgba(218,0,0,.08);color:var(--dark)}
+.snav-item.active button{background:var(--red);color:var(--white)}
+.snav-item.done button{color:var(--green)}
+.snav-item.done .snav-dot{background:var(--green)}
+.snav-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--rule-light);flex-shrink:0;
+  transition:background var(--transition);
+}
+.snav-item.active .snav-dot{background:rgba(255,255,255,.5)}
+.snav-count{margin-left:auto;font-size:.7rem;opacity:.65}
+
+/* main questionnaire area */
+.q-content{flex:1;min-width:0}
+
+/* section block */
+.section-block{display:none}
+.section-block.visible{display:block;animation:slideRight .25s ease}
+
+.section-header{
+  background:var(--black);
+  border-radius:var(--radius-md) var(--radius-md) 0 0;
+  padding:1.5rem 2rem;
+  display:flex;align-items:flex-start;gap:1.25rem;
+  margin-bottom:0;
+}
+.section-letter{
+  font-family:var(--font-head);font-size:3rem;font-weight:800;
+  color:var(--red);line-height:1;flex-shrink:0;
+  letter-spacing:-.02em;
+}
+.section-header-text{}
+.section-tag{
+  font-family:var(--font-head);font-size:.65rem;font-weight:700;
+  letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.35);
+  margin-bottom:.25rem;
+}
+.section-title{
+  font-family:var(--font-head);font-size:1.6rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.03em;color:var(--white);
+  margin-bottom:.25rem;
+}
+.section-desc{font-size:.83rem;color:rgba(255,255,255,.45);line-height:1.5}
+
+.section-progress-wrap{
+  background:var(--dark);
+  padding:.75rem 2rem;
+  display:flex;align-items:center;gap:1rem;
+  border-bottom:2px solid var(--rule);
+  margin-bottom:1.5rem;
+  border-radius:0 0 var(--radius-md) var(--radius-md);
+}
+.section-progress-bar{
+  flex:1;height:3px;background:var(--rule);border-radius:2px;overflow:hidden;
+}
+.section-progress-fill{
+  height:100%;background:var(--red);border-radius:2px;transition:width .3s ease;
+}
+.section-progress-text{
+  font-family:var(--font-head);font-size:.72rem;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+  white-space:nowrap;
+}
+.section-progress-text span{color:var(--white)}
+
+/* conditional notice */
+.cond-notice{
+  display:flex;align-items:flex-start;gap:.8rem;
+  background:var(--blue-lt);border:1px solid #c0d0e8;
+  border-radius:var(--radius);padding:.85rem 1.1rem;
+  margin-bottom:1rem;font-size:.84rem;color:var(--blue-info);line-height:1.5;
+}
+.cond-icon{font-size:1.1rem;flex-shrink:0}
+
+/* question card */
+.q-card{
+  background:var(--white);
+  border:1.5px solid var(--rule-light);
+  border-radius:var(--radius);
+  margin-bottom:.6rem;
+  overflow:hidden;
+  transition:border-color var(--transition),box-shadow var(--transition);
+}
+.q-card:hover{border-color:#ddd;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.q-card.answered{border-color:#CCC;border-left:3px solid var(--red)}
+
+.q-inner{padding:1.1rem 1.4rem .8rem}
+.q-top{display:flex;align-items:flex-start;gap:.9rem;margin-bottom:.85rem}
+.q-num{
+  width:24px;height:24px;border-radius:50%;
+  background:var(--light-bg);border:1.5px solid var(--rule-light);
+  font-family:var(--font-head);font-size:.75rem;font-weight:700;
+  color:var(--muted);display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;margin-top:.1rem;
+  transition:all var(--transition);
+}
+.q-card.answered .q-num{background:var(--red);border-color:var(--red);color:#fff}
+.q-text{font-size:.9rem;line-height:1.6;color:var(--dark)}
+
+/* options row */
+.options-row{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;
+  padding:0 .1rem .6rem;
+}
+.opt-label{
+  display:flex;flex-direction:column;align-items:center;gap:.4rem;
+  cursor:pointer;padding:.55rem .25rem .5rem;
+  border-radius:var(--radius);border:1.5px solid var(--rule-light);
+  text-align:center;transition:all var(--transition);
+  position:relative;
+}
+.opt-label input[type="radio"]{position:absolute;opacity:0;width:0;height:0}
+.opt-label:hover{background:rgba(218,0,0,.05);border-color:#ddd}
+.opt-label.selected{background:rgba(218,0,0,.07);border-color:var(--red)}
+.opt-radio{
+  width:14px;height:14px;border-radius:50%;
+  border:2px solid var(--rule-light);background:#fff;
+  transition:all var(--transition);
+  position:relative;flex-shrink:0;
+}
+.opt-label.selected .opt-radio{border-color:var(--red);background:var(--red)}
+.opt-label.selected .opt-radio::after{
+  content:'';position:absolute;inset:2.5px;
+  background:#fff;border-radius:50%;
+}
+.opt-text{font-size:.68rem;font-weight:600;line-height:1.2;color:var(--muted);font-family:var(--font-head);letter-spacing:.04em;text-transform:uppercase}
+.opt-label.selected .opt-text{color:var(--red)}
+.opt-score{font-size:.62rem;color:#bbb;font-weight:400}
+
+/* nav buttons */
+.section-nav-btns{
+  display:flex;justify-content:space-between;align-items:center;
+  padding-top:1.25rem;border-top:1px solid var(--rule-light);
+  margin-top:1rem;flex-wrap:wrap;gap:.75rem;
+}
+.btn{
+  display:inline-flex;align-items:center;gap:.5rem;
+  font-family:var(--font-head);font-size:.9rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;
+  padding:.6rem 1.4rem;border-radius:var(--radius);
+  transition:all var(--transition);
+}
+.btn-primary{background:var(--red);color:#fff}
+.btn-primary:hover{background:var(--red-dark)}
+.btn-secondary{background:#fff;color:var(--dark);border:1.5px solid var(--rule-light)}
+.btn-secondary:hover{border-color:#aaa;background:var(--light-bg)}
+.btn-summit{background:var(--black);color:#fff}
+.btn-summit:hover{background:var(--dark)}
+.btn:disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
+.unanswered-pill{
+  font-family:var(--font-head);font-size:.75rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;
+  background:var(--amber-lt);color:var(--amber);
+  padding:.3rem .7rem;border-radius:20px;
+}
+
+/* mobile options */
+@media(max-width:640px){
+  .options-row{grid-template-columns:1fr 1fr}
+  .opt-label{flex-direction:row;align-items:center;gap:.6rem;text-align:left;padding:.6rem .8rem}
+  .opt-text{font-size:.8rem}
+}
+@media(max-width:768px){
+  #screen-questionnaire{flex-direction:column}
+  .section-nav{width:100%;position:static}
+  .snav-list{flex-direction:row;flex-wrap:wrap;gap:.3rem}
+  .snav-item button{padding:.35rem .6rem;font-size:.78rem}
+  .snav-count{display:none}
+  .cover-title{font-size:2.4rem}
+  .cover-hero-inner{padding:2rem 1.5rem}
+  .cover-form{padding:1.5rem}
+  .form-grid{grid-template-columns:1fr}
+}
+
+/* ===================================================
+   SCREEN: REVIEW
+   =================================================== */
+#screen-review{animation:fadeUp .3s ease}
+.review-title{
+  font-family:var(--font-head);font-size:2rem;font-weight:800;
+  text-transform:uppercase;letter-spacing:.03em;margin-bottom:.35rem;
+}
+.review-sub{font-size:.9rem;color:var(--muted);margin-bottom:1.75rem}
+
+.review-section{margin-bottom:1.25rem;border-radius:var(--radius-md);overflow:hidden;border:1px solid var(--rule-light)}
+.review-section-hd{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--dark);color:#fff;
+  padding:.7rem 1.25rem;
+  font-family:var(--font-head);font-size:.92rem;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;
+}
+.review-section-hd .r-letter{
+  background:var(--red);color:#fff;
+  width:22px;height:22px;border-radius:3px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.8rem;font-weight:800;flex-shrink:0;
+}
+.review-section-hd .r-edit{
+  font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.1);border-radius:3px;
+  padding:.2rem .6rem;cursor:pointer;transition:all var(--transition);
+  font-family:var(--font-head);
+}
+.review-section-hd .r-edit:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+.review-table{width:100%;border-collapse:collapse}
+.review-table th{
+  font-family:var(--font-head);font-size:.65rem;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+  padding:.5rem 1rem;background:var(--light-bg);border-bottom:1px solid var(--rule-light);
+  text-align:left;
+}
+.review-table th:last-child{text-align:right}
+.review-table td{
+  padding:.65rem 1rem;font-size:.84rem;border-bottom:1px solid var(--rule-light);
+  color:var(--dark);vertical-align:top;
+}
+.review-table tr:last-child td{border-bottom:none}
+.review-table td:first-child{width:32px;text-align:center;font-family:var(--font-head);font-weight:700;font-size:.78rem;color:var(--muted)}
+.review-table td:last-child{text-align:right;white-space:nowrap}
+.chip{display:inline-block;padding:.12rem .5rem;border-radius:3px;font-family:var(--font-head);font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.chip-0{background:#fbe8e8;color:#8b1a1a}
+.chip-1{background:var(--amber-lt);color:var(--amber)}
+.chip-2{background:#fffbe0;color:#7a6000}
+.chip-3{background:var(--green-lt);color:var(--green)}
+.chip-4{background:var(--green-lt);color:var(--green);font-weight:800}
+.chip-na{background:var(--light-bg);color:var(--muted)}
+.unanswered-note{color:var(--amber);font-size:.78rem;font-style:italic}
+
+.review-nav{display:flex;justify-content:space-between;align-items:center;margin-top:1.75rem;flex-wrap:wrap;gap:1rem}
+
+/* ===================================================
+   SCREEN: RESULTS
+   =================================================== */
+#screen-results{animation:fadeUp .3s ease}
+
+/* results hero */
+.results-hero{
+  background:var(--black);
+  border-radius:var(--radius-lg);
+  padding:3rem;
+  margin-bottom:1.5rem;
+  position:relative;
+  overflow:hidden;
+}
+.results-hero-mountains{
+  position:absolute;bottom:0;right:0;width:50%;height:100%;
+  opacity:.05;pointer-events:none;
+}
+.results-eyebrow{
+  font-family:var(--font-head);font-size:.72rem;font-weight:700;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--red);
+  margin-bottom:.6rem;display:flex;align-items:center;gap:.6rem;
+}
+.results-eyebrow::before{content:'';display:block;width:20px;height:2px;background:var(--red)}
+.results-name{
+  font-family:var(--font-head);font-size:2.2rem;font-weight:800;
+  text-transform:uppercase;letter-spacing:.02em;color:var(--white);
+  margin-bottom:.2rem;line-height:1.1;
+}
+.results-meta{font-size:.85rem;color:rgba(255,255,255,.4);margin-bottom:2.5rem}
+
+.score-cards{
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;
+  position:relative;z-index:2;
+}
+.score-card{
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:var(--radius);padding:1.25rem 1.5rem;
+}
+.score-card-label{
+  font-family:var(--font-head);font-size:.65rem;font-weight:700;
+  letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.35);
+  margin-bottom:.4rem;
+}
+.score-card-value{
+  font-family:var(--font-head);font-size:2.8rem;font-weight:800;
+  line-height:1;color:var(--red);letter-spacing:-.01em;
+}
+.score-card-sub{font-size:.78rem;color:rgba(255,255,255,.35);margin-top:.3rem}
+@media(max-width:640px){.score-cards{grid-template-columns:1fr}}
+
+/* maturity band */
+.maturity-band{
+  border-radius:var(--radius);padding:1.1rem 1.5rem;margin-bottom:1.5rem;
+  display:flex;align-items:center;gap:1rem;border:1px solid transparent;
+}
+.mb-icon{font-size:1.5rem;flex-shrink:0}
+.mb-label{font-family:var(--font-head);font-size:.65rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;opacity:.7}
+.mb-title{font-family:var(--font-head);font-size:1.1rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin:.1rem 0 .2rem}
+.mb-desc{font-size:.84rem;line-height:1.5;opacity:.85}
+.mb-base{background:#1a0a0a;color:#ff8080;border-color:#3d1010}
+.mb-camp2{background:var(--amber-tint);color:#ffcc55;border-color:#3d2d00}
+.mb-camp3{background:#0d1a14;color:#55cc99;border-color:#0d3020}
+.mb-ridge{background:var(--green-tint);color:#66ddaa;border-color:#0d2a1c}
+.mb-summit{background:#0d0020;color:#cc99ff;border-color:#2a1060}
+
+/* committees tag */
+.committees-tag{
+  display:inline-flex;align-items:center;gap:.4rem;
+  font-family:var(--font-head);font-size:.72rem;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;padding:.25rem .7rem;border-radius:3px;margin-bottom:1.5rem;
+}
+.ct-included{background:var(--green-lt);color:var(--green)}
+.ct-excluded{background:var(--light-bg);color:var(--muted);border:1px solid var(--rule-light)}
+
+/* section results grid */
+.section-results-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:1rem;margin-bottom:1.5rem;
+}
+.src-card{
+  background:var(--white);border-radius:var(--radius-md);
+  border:1.5px solid var(--rule-light);padding:1.4rem;
+}
+.src-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.85rem}
+.src-letter{
+  font-family:var(--font-head);font-size:1.8rem;font-weight:800;
+  color:var(--red);line-height:1;
+}
+.src-info{}
+.src-title{font-family:var(--font-head);font-size:.95rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--dark)}
+.src-max{font-size:.75rem;color:var(--muted);margin-top:.1rem}
+.src-score{font-family:var(--font-head);font-size:2rem;font-weight:800;color:var(--dark);text-align:right;line-height:1}
+.src-score-sub{font-size:.72rem;color:var(--muted);text-align:right}
+.src-bar-bg{background:var(--rule-light);border-radius:2px;height:4px;overflow:hidden;margin-bottom:.4rem}
+.src-bar-fill{height:100%;background:var(--red);border-radius:2px;transition:width .6s ease}
+.src-pct{font-family:var(--font-head);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.src-card.na-card{opacity:.5}
+
+/* findings detail */
+.findings-section{margin-bottom:1.5rem}
+.findings-title{
+  font-family:var(--font-head);font-size:1.1rem;font-weight:800;
+  text-transform:uppercase;letter-spacing:.08em;
+  display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem;
+  color:var(--dark);
+}
+.findings-title::after{content:'';flex:1;height:1px;background:var(--rule-light)}
+
+.finding-row{
+  background:var(--white);border-radius:var(--radius);
+  border:1px solid var(--rule-light);
+  padding:.85rem 1.1rem;margin-bottom:.4rem;
+  display:flex;align-items:flex-start;gap:.9rem;
+}
+.finding-badge{
+  font-family:var(--font-head);font-size:.65rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;
+  padding:.2rem .5rem;border-radius:3px;flex-shrink:0;margin-top:.1rem;
+  white-space:nowrap;
+}
+.fb-critical{background:#fbe8e8;color:#8b1a1a}
+.fb-develop{background:var(--amber-lt);color:var(--amber)}
+.fb-good{background:var(--green-lt);color:var(--green)}
+.finding-text{font-size:.84rem;line-height:1.55;color:var(--dark)}
+.finding-q{font-size:.75rem;color:var(--muted);margin-top:.2rem}
+
+/* maturity scale note */
+.scale-note{
+  background:var(--white);border-left:3px solid var(--red);
+  border-radius:0 var(--radius) var(--radius) 0;
+  padding:1.25rem 1.75rem;margin-bottom:1.5rem;
+  border-top:1px solid var(--rule-light);border-right:1px solid var(--rule-light);border-bottom:1px solid var(--rule-light);
+}
+.scale-note h3{
+  font-family:var(--font-head);font-size:.75rem;font-weight:700;
+  letter-spacing:.15em;text-transform:uppercase;color:var(--red);margin-bottom:.85rem;
+}
+.scale-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.75rem}
+.sg-item{}
+.sg-range{font-family:var(--font-head);font-weight:800;font-size:.88rem;color:var(--dark)}
+.sg-title{font-family:var(--font-head);font-size:.83rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--steel)}
+.sg-desc{font-size:.75rem;color:var(--muted);line-height:1.4;margin-top:.15rem}
+
+/* admin report section */
+.admin-report-section{
+  background:var(--black);border-radius:var(--radius-lg);
+  padding:2rem;margin-bottom:1.5rem;
+}
+.admin-title{
+  font-family:var(--font-head);font-size:1.1rem;font-weight:800;
+  text-transform:uppercase;letter-spacing:.1em;color:var(--red);
+  margin-bottom:.35rem;display:flex;align-items:center;gap:.6rem;
+}
+.admin-title::before{content:'';display:block;width:16px;height:2px;background:var(--red)}
+.admin-sub{font-size:.82rem;color:rgba(255,255,255,.35);margin-bottom:1.25rem}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.admin-stat{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  border-radius:var(--radius);padding:.9rem 1.1rem;
+}
+.admin-stat-label{font-family:var(--font-head);font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:.3rem}
+.admin-stat-value{font-family:var(--font-head);font-size:1.4rem;font-weight:800;color:var(--white)}
+.admin-stat-sub{font-size:.72rem;color:rgba(255,255,255,.25);margin-top:.1rem}
+
+/* results actions */
+.results-actions{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:.25rem}
+.btn-print{
+  background:transparent;border:1.5px solid var(--rule-light);color:var(--dark);
+  font-family:var(--font-head);font-size:.85rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;
+  padding:.6rem 1.4rem;border-radius:var(--radius);
+  display:inline-flex;align-items:center;gap:.5rem;
+  transition:all var(--transition);
+}
+.btn-print:hover{border-color:var(--dark);background:var(--dark);color:#fff}
+.btn-restart{
+  background:var(--red);color:#fff;
+  font-family:var(--font-head);font-size:.85rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;
+  padding:.6rem 1.4rem;border-radius:var(--radius);
+  display:inline-flex;align-items:center;gap:.5rem;
+  transition:background var(--transition);
+}
+.btn-restart:hover{background:var(--red-dark)}
+
+/* ===================================================
+   UTILITIES
+   =================================================== */
+.hidden{display:none!important}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideRight{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:translateX(0)}}
+
+@media print{
+  .topbar,.section-nav,.section-nav-btns,.results-actions,
+  #screen-cover,#screen-questionnaire,#screen-review,
+  .btn-print,.btn-restart,.admin-report-section{display:none!important}
+  #screen-results{display:block!important}
+  .main{padding:0}
+  .results-hero{background:var(--black)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .src-card,.finding-row{break-inside:avoid}
+}
+
+/* ===================================================
+   REPORT TABS (Client / Consultant)
+   =================================================== */
+.report-tabs{
+  display:flex;gap:0;margin-bottom:1.5rem;
+  background:var(--white);border:1.5px solid var(--rule-light);
+  border-radius:var(--radius-md);overflow:hidden;
+}
+.report-tab{
+  flex:1;padding:.75rem 1rem;text-align:center;cursor:pointer;
+  font-family:var(--font-head);font-size:.9rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);border:none;background:transparent;
+  border-right:1px solid var(--rule-light);
+  transition:background var(--transition),color var(--transition);
+}
+.report-tab:last-child{border-right:none}
+.report-tab:hover{background:var(--light-bg);color:var(--dark)}
+.report-tab.active{background:var(--black);color:var(--white)}
+.report-tab.active.consultant-tab{background:var(--red);color:var(--white)}
+.report-panel{display:none}
+.report-panel.active{display:block;animation:fadeUp .25s ease}
+
+/* ===================================================
+   MOUNTAIN ASCENT VISUALISER
+   =================================================== */
+.ascent-wrap{
+  background:var(--white);border:1.5px solid var(--rule-light);
+  border-radius:var(--radius-md);padding:1.75rem 2rem 1.25rem;
+  margin-bottom:1.5rem;
+}
+.ascent-title{
+  font-family:var(--font-head);font-size:1rem;font-weight:800;
+  text-transform:uppercase;letter-spacing:.1em;color:var(--dark);
+  margin-bottom:1.25rem;display:flex;align-items:center;gap:.6rem;
+}
+.ascent-title::after{content:'';flex:1;height:1px;background:var(--rule-light)}
+.ascent-svg-wrap{width:100%;overflow:visible}
+
+/* camp marker labels */
+.camp-label-current{
+  font-family:var(--font-head);font-size:.72rem;font-weight:800;
+  letter-spacing:.1em;text-transform:uppercase;
+  fill:var(--red);
+}
+.camp-label-goal{
+  font-family:var(--font-head);font-size:.68rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;fill:#888;
+}
+.ascent-legend{
+  display:flex;gap:1.5rem;margin-top:1rem;flex-wrap:wrap;
+  padding-top:.75rem;border-top:1px solid var(--rule-light);
+}
+.aleg-item{display:flex;align-items:center;gap:.4rem;font-size:.75rem;color:var(--muted)}
+.aleg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+/* ===================================================
+   CONSULTANT REPORT STYLES
+   =================================================== */
+.consultant-wrap{background:var(--black);border-radius:var(--radius-lg);padding:2rem;margin-bottom:1.5rem}
+.consultant-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:1.5rem;padding-bottom:1rem;
+  border-bottom:1px solid rgba(255,255,255,.1);
+}
+.consultant-header-left{}
+.consultant-badge{
+  display:inline-flex;align-items:center;gap:.4rem;
+  background:var(--red);color:var(--white);
+  font-family:var(--font-head);font-size:.65rem;font-weight:700;
+  letter-spacing:.15em;text-transform:uppercase;
+  padding:.25rem .7rem;border-radius:3px;margin-bottom:.5rem;
+}
+.consultant-heading{
+  font-family:var(--font-head);font-size:1.4rem;font-weight:800;
+  text-transform:uppercase;letter-spacing:.04em;color:var(--white);
+}
+.consultant-date{font-size:.78rem;color:rgba(255,255,255,.35);margin-top:.2rem}
+
+/* comment boxes */
+.comment-section{margin-bottom:1.5rem}
+.comment-section-title{
+  font-family:var(--font-head);font-size:.72rem;font-weight:700;
+  letter-spacing:.15em;text-transform:uppercase;
+  color:rgba(255,255,255,.4);margin-bottom:.6rem;
+  display:flex;align-items:center;gap:.6rem;
+}
+.comment-section-title::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.08)}
+.comment-box{
+  width:100%;
+  background:rgba(255,255,255,.04);
+  border:1.5px solid rgba(255,255,255,.1);
+  border-radius:var(--radius);
+  padding:.85rem 1rem;
+  font-family:var(--font-body);font-size:.88rem;
+  color:var(--white);line-height:1.6;
+  resize:vertical;min-height:90px;
+  transition:border-color var(--transition);
+  outline:none;
+}
+.comment-box::placeholder{color:rgba(255,255,255,.2);font-style:italic}
+.comment-box:focus{border-color:var(--red)}
+.comment-box.tall{min-height:130px}
+
+/* consultant data grid */
+.cons-data-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:1.25rem}
+.cons-stat{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  border-radius:var(--radius);padding:.8rem 1rem;
+}
+.cons-stat-label{font-family:var(--font-head);font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:.3rem}
+.cons-stat-value{font-family:var(--font-head);font-size:1.3rem;font-weight:800;color:var(--white)}
+.cons-stat-sub{font-size:.7rem;color:rgba(255,255,255,.25);margin-top:.1rem}
+
+/* per-question consultant scoring table */
+.cons-q-table{width:100%;border-collapse:collapse;margin-top:.5rem}
+.cons-q-table th{
+  font-family:var(--font-head);font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:rgba(255,255,255,.3);padding:.4rem .75rem;text-align:left;
+  border-bottom:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.02);
+}
+.cons-q-table td{
+  padding:.6rem .75rem;font-size:.8rem;color:rgba(255,255,255,.75);
+  border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top;
+}
+.cons-q-table tr:last-child td{border-bottom:none}
+.cons-q-table td:nth-child(3){white-space:nowrap;text-align:center}
+.cons-q-table td:nth-child(4){min-width:180px}
+.cons-comment-input{
+  width:100%;background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08);border-radius:3px;
+  padding:.35rem .5rem;font-family:var(--font-body);font-size:.75rem;
+  color:var(--white);outline:none;transition:border-color var(--transition);
+}
+.cons-comment-input::placeholder{color:rgba(255,255,255,.18);font-style:italic}
+.cons-comment-input:focus{border-color:var(--red)}
+
+/* print helpers */
+@media print{
+  .report-tabs,.results-actions,.btn-print,.btn-restart{display:none!important}
+  .report-panel{display:block!important}
+  #consultant-panel{display:none!important}
+  .comment-box,.cons-comment-input{border:1px solid #ddd!important;color:#000!important;background:#fff!important}
+}
+
+
+/* ===================================================
+   COMPREHENSIVE MOBILE RESPONSIVE STYLES
+   Mobile-first: base styles, then scale up
+   =================================================== */
+
+/* ── TOPBAR ── */
+@media(max-width:480px){
+  .topbar{padding:0 1rem;height:52px}
+  .topbar-logo img{height:22px}
+  .topbar-progress{font-size:.72rem;letter-spacing:.04em}
+  .btn-save{font-size:.7rem;padding:.25rem .6rem}
+}
+
+/* ── MAIN PADDING ── */
+@media(max-width:768px){
+  .main{padding:1rem 1rem 4rem}
+}
+@media(max-width:480px){
+  .main{padding:.75rem .75rem 4rem}
+}
+
+/* ── COVER HERO ── */
+@media(max-width:768px){
+  .cover-hero-inner{padding:2rem 1.5rem 1.75rem}
+  .cover-title{font-size:2.4rem}
+  .cover-hero-mountains{width:70%;opacity:.04}
+  .cover-stats{gap:1.5rem}
+}
+@media(max-width:480px){
+  .cover-hero-inner{padding:1.5rem 1.25rem 1.5rem}
+  .cover-title{font-size:1.9rem;line-height:1.05}
+  .cover-subtitle{font-size:.88rem;margin-bottom:1.5rem}
+  .cover-stats{gap:1.25rem;padding-top:1.25rem}
+  .cover-stat-value{font-size:1.15rem}
+  .cover-hero-mountains{display:none}
+}
+
+/* ── COVER FORM ── */
+@media(max-width:768px){
+  .cover-form{padding:1.5rem}
+  .form-grid{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .cover-form{padding:1.25rem;border-radius:var(--radius)}
+  .cover-form h2{font-size:1.2rem;margin-bottom:1rem}
+  .form-group input[type="text"]{font-size:1rem} /* prevent iOS zoom */
+  .committees-box{padding:.85rem 1rem}
+  .committees-box-sub{font-size:.75rem}
+  .btn-start{width:100%;justify-content:center;font-size:.95rem;padding:.8rem 1.5rem}
+  .cover-note{padding:1rem 1.25rem;font-size:.82rem}
+}
+
+/* ── QUESTIONNAIRE LAYOUT ── */
+@media(max-width:768px){
+  #screen-questionnaire{flex-direction:column;gap:1rem}
+  .section-nav{width:100%;position:static}
+  .snav-list{flex-direction:row;flex-wrap:wrap;gap:.3rem}
+  .snav-item button{padding:.35rem .6rem;font-size:.78rem}
+  .snav-count{display:none}
+}
+@media(max-width:480px){
+  .section-nav-label{font-size:.6rem;margin-bottom:.5rem}
+  .snav-item button{padding:.3rem .5rem;font-size:.72rem}
+}
+
+/* ── SECTION HEADER ── */
+@media(max-width:480px){
+  .section-header{padding:1.1rem 1.1rem;gap:.85rem}
+  .section-letter{font-size:2.2rem}
+  .section-title{font-size:1.25rem}
+  .section-desc{font-size:.78rem}
+  .section-progress-wrap{padding:.6rem 1.1rem}
+}
+
+/* ── QUESTION CARDS ── */
+@media(max-width:600px){
+  .q-inner{padding:.9rem 1rem .7rem}
+  .q-text{font-size:.86rem}
+}
+@media(max-width:480px){
+  .q-inner{padding:.85rem .85rem .65rem}
+  .q-text{font-size:.84rem;line-height:1.55}
+  .q-top{gap:.65rem}
+  .q-num{width:22px;height:22px;font-size:.7rem}
+}
+
+/* ── ANSWER OPTIONS (mobile: 2-col grid with label+radio row layout) ── */
+@media(max-width:600px){
+  .options-row{grid-template-columns:1fr 1fr;gap:.35rem;padding:0 0 .6rem}
+  .opt-label{
+    flex-direction:row;align-items:center;
+    gap:.55rem;text-align:left;
+    padding:.55rem .7rem;
+  }
+  .opt-text{font-size:.78rem;text-transform:none;letter-spacing:0}
+  .opt-score{display:none} /* hide score number on mobile to save space */
+}
+@media(max-width:380px){
+  .options-row{grid-template-columns:1fr}
+  .opt-label{padding:.5rem .7rem}
+  .opt-text{font-size:.82rem}
+}
+
+/* ── NAV BUTTONS ── */
+@media(max-width:480px){
+  .section-nav-btns{flex-wrap:wrap;gap:.6rem;padding-top:1rem}
+  .section-nav-btns > div{width:100%}
+  .btn{width:100%;justify-content:center;padding:.7rem 1rem}
+  .unanswered-pill{width:100%;text-align:center;justify-content:center}
+}
+
+/* ── REVIEW SCREEN ── */
+@media(max-width:768px){
+  .review-title{font-size:1.6rem}
+  .review-table{font-size:.78rem}
+  .review-table th{font-size:.6rem;padding:.45rem .65rem}
+  .review-table td{padding:.55rem .65rem;font-size:.78rem}
+}
+@media(max-width:480px){
+  .review-title{font-size:1.3rem;margin-bottom:.2rem}
+  .review-sub{font-size:.82rem;margin-bottom:1.25rem}
+  .review-section-hd{padding:.6rem .85rem;font-size:.8rem;flex-wrap:wrap;gap:.4rem}
+  /* On mobile, hide Statement column header and make table scrollable */
+  .review-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .review-nav{flex-direction:column;gap:.6rem}
+  .review-nav .btn{width:100%;justify-content:center}
+}
+
+/* ── RESULTS HERO ── */
+@media(max-width:768px){
+  .results-hero{padding:2rem 1.5rem}
+  .results-name{font-size:1.6rem}
+  .results-meta{font-size:.78rem;margin-bottom:1.75rem}
+  .score-cards{grid-template-columns:1fr 1fr;gap:.75rem}
+  .score-card{padding:1rem 1.1rem}
+  .score-card-value{font-size:2.2rem}
+  .results-hero-mountains{display:none}
+}
+@media(max-width:480px){
+  .results-hero{padding:1.5rem 1.25rem}
+  .results-name{font-size:1.35rem}
+  .score-cards{grid-template-columns:1fr}
+  .score-card-value{font-size:2rem}
+}
+
+/* ── REPORT TABS ── */
+@media(max-width:480px){
+  .report-tabs{border-radius:var(--radius)}
+  .report-tab{font-size:.78rem;padding:.65rem .5rem;letter-spacing:.03em}
+}
+@media(max-width:360px){
+  .report-tab{font-size:.7rem;padding:.6rem .35rem}
+}
+
+/* ── MATURITY BAND ── */
+@media(max-width:480px){
+  .maturity-band{padding:.9rem 1rem;gap:.75rem}
+  .mb-icon{font-size:1.25rem}
+  .mb-title{font-size:1rem}
+  .mb-desc{font-size:.8rem}
+}
+
+/* ── MOUNTAIN ASCENT VISUALISER ── */
+@media(max-width:768px){
+  .ascent-wrap{padding:1.25rem 1.1rem 1rem}
+  /* SVG scales naturally via viewBox — just ensure padding is tight */
+}
+@media(max-width:480px){
+  .ascent-wrap{padding:1rem .75rem .85rem}
+  .ascent-title{font-size:.88rem;margin-bottom:.85rem}
+  .ascent-legend{gap:.85rem;font-size:.7rem}
+  .aleg-item:last-child{display:none} /* hide "Goal: summit" on very small screens */
+}
+
+/* ── SECTION RESULTS GRID ── */
+@media(max-width:600px){
+  .section-results-grid{grid-template-columns:1fr}
+}
+
+/* ── FINDINGS ── */
+@media(max-width:480px){
+  .findings-title{font-size:.9rem}
+  .finding-row{flex-direction:column;gap:.4rem;padding:.75rem .9rem}
+  .finding-badge{align-self:flex-start}
+  .finding-text{font-size:.82rem}
+}
+
+/* ── SCALE NOTE ── */
+@media(max-width:480px){
+  .scale-note{padding:1rem 1.1rem}
+  .scale-grid{grid-template-columns:1fr 1fr;gap:.5rem}
+  .sg-range{font-size:.8rem}
+  .sg-title{font-size:.75rem}
+  .sg-desc{font-size:.68rem}
+}
+
+/* ── RESULTS ACTIONS ── */
+@media(max-width:480px){
+  .results-actions{flex-direction:column;gap:.5rem}
+  .btn-print,.btn-restart{width:100%;justify-content:center;padding:.75rem 1rem}
+}
+
+/* ── CONSULTANT PANEL ── */
+@media(max-width:768px){
+  .consultant-wrap{padding:1.5rem 1.25rem;border-radius:var(--radius)}
+  .cons-data-grid{grid-template-columns:1fr 1fr}
+  .consultant-heading{font-size:1.1rem}
+  .consultant-date{font-size:.72rem;word-break:break-word}
+}
+@media(max-width:480px){
+  .consultant-wrap{padding:1.1rem .9rem}
+  .cons-data-grid{grid-template-columns:1fr}
+  .consultant-heading{font-size:1rem}
+  .comment-box{font-size:.84rem;padding:.7rem .85rem}
+  /* Per-question table: make it scrollable horizontally on mobile */
+  .cons-q-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .cons-q-table{min-width:520px}
+  .cons-q-table th,.cons-q-table td{padding:.4rem .55rem}
+}
+
+/* ── TOUCH TARGETS: ensure all tappable elements are min 44px tall ── */
+@media(max-width:768px){
+  .opt-label{min-height:44px}
+  .btn,.btn-start,.btn-save,.btn-print,.btn-restart,.report-tab{min-height:44px}
+  .snav-item button{min-height:36px}
+}
+
+/* ── INPUT ZOOM PREVENTION (iOS) ── */
+@media(max-width:768px){
+  input[type="text"],
+  input[type="email"],
+  select,
+  textarea,
+  .comment-box,
+  .cons-comment-input{font-size:16px!important} /* prevents iOS auto-zoom */
+}
+
+/* ── STICKY BOTTOM CONTINUE BUTTON ON MOBILE ── */
+@media(max-width:480px){
+  .section-nav-btns{
+    position:sticky;
+    bottom:0;
+    background:var(--light-bg);
+    border-top:1px solid var(--rule-light);
+    padding:.85rem .85rem;
+    margin:0 -0.85rem;
+    z-index:50;
+    box-shadow:0 -4px 16px rgba(0,0,0,.08);
+  }
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ===================== TOP BAR ===================== -->
+<nav class="topbar">
+  <a href="#" onclick="confirmRestart()" style="display:flex;align-items:center">
+    <img src="data:image/png;base64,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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/9k=" alt="Sirdar Group" style="height:26px">
+  </a>
+  <div class="topbar-right">
+    <div class="topbar-progress hidden" id="topbar-progress"></div>
+    <button class="btn-save hidden" id="btn-save" onclick="saveProgress()">Save Progress</button>
+  </div>
+</nav>
+
+<div class="main" id="main">
+
+<!-- ===================== COVER ===================== -->
+<div id="screen-cover">
+  <div class="cover-hero">
+    <svg class="cover-hero-mountains" viewBox="0 0 600 300" preserveAspectRatio="xMaxYMax slice" fill="white" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="0,300 120,80 200,160 310,20 420,140 500,60 600,120 600,300"/>
+    </svg>
+    <div class="cover-hero-inner">
+      <div class="cover-eyebrow">Board Readiness Assessment</div>
+      <h1 class="cover-title">Governance<br><em>Implementation</em><br>Diagnostic</h1>
+      <p class="cover-subtitle">A structured maturity assessment across five dimensions of boardroom governance. Benchmark your organisation's current position and chart the route to the summit.</p>
+      <div class="cover-stats">
+        <div><div class="cover-stat-label">Questions</div><div class="cover-stat-value">54 + 2</div></div>
+        <div><div class="cover-stat-label">Sections</div><div class="cover-stat-value">5 Dimensions</div></div>
+        <div><div class="cover-stat-label">Max Score</div><div class="cover-stat-value">216 / 224</div></div>
+        <div><div class="cover-stat-label">Est. Time</div><div class="cover-stat-value">20–30 min</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cover-form">
+    <h2>Begin Your Ascent</h2>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="input-name">Respondent Name</label>
+        <!-- CIRCLE.SO INTEGRATION: Replace this input with Circle member name field, or pre-populate via URL param ?name=FirstName+Last -->
+        <input type="text" id="input-name" placeholder="Your full name" autocomplete="name">
+      </div>
+      <div class="form-group">
+        <label for="input-org">Organisation</label>
+        <!-- CIRCLE.SO INTEGRATION: Pre-populate via URL param ?org=OrgName -->
+        <input type="text" id="input-org" placeholder="Organisation name">
+      </div>
+      <div class="form-group">
+        <label for="input-role">Role / Title</label>
+        <input type="text" id="input-role" placeholder="e.g. Managing Director">
+      </div>
+      <div class="form-group">
+        <label for="input-date">Date</label>
+        <input type="text" id="input-date" placeholder="e.g. March 2025">
+      </div>
+      <label class="committees-box" for="input-committees">
+        <input type="checkbox" id="input-committees">
+        <div class="committees-box-text">
+          <div class="committees-box-title">This organisation has board committee structures in place</div>
+          <div class="committees-box-sub">Check to include Section B — Committees (max score increases from 216 to 224)</div>
+        </div>
+      </label>
+    </div>
+    <button class="btn-start" onclick="startDiagnostic()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2l6 6-6 6M2 8h12"/></svg>
+      Start Assessment
+    </button>
+  </div>
+
+  <div class="cover-note">
+    <strong>How to use this diagnostic:</strong> For each statement, select the <em>one</em> maturity level that best describes your organisation's current situation. Options range from <strong>Non-Existent (0)</strong> through <strong>Fully in Place (4)</strong>. Your progress is automatically saved in your browser — you may return and resume at any time.
+  </div>
+</div><!-- /screen-cover -->
+
+<!-- ===================== QUESTIONNAIRE ===================== -->
+<div id="screen-questionnaire" class="hidden">
+  <nav class="section-nav">
+    <div class="section-nav-label">Expedition Map</div>
+    <ul class="snav-list" id="snav-list"></ul>
+  </nav>
+  <div class="q-content" id="q-content"></div>
+</div>
+
+<!-- ===================== REVIEW ===================== -->
+<div id="screen-review" class="hidden">
+  <div class="review-title">Review Your Answers</div>
+  <p class="review-sub">Check all selections before generating your report. Click Edit on any section to revise.</p>
+  <div id="review-content"></div>
+  <div class="review-nav">
+    <button class="btn btn-secondary" onclick="showQuestionnaire(lastSectionIdx)">← Back to Questions</button>
+    <button class="btn btn-summit" onclick="generateResults()">Generate Report →</button>
+  </div>
+</div>
+
+<!-- ===================== RESULTS ===================== -->
+<div id="screen-results" class="hidden">
+  <div id="results-content"></div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+/* ============================================================
+   DIAGNOSTIC CONFIGURATION
+   Edit this object to update questions, sections, scoring.
+   Separate from UI logic for easy maintenance.
+   ============================================================ */
+const CONFIG = {
+
+  maturityLevels: [
+    { label: "Non-Existent",     shortLabel: "None",    score: 0 },
+    { label: "Minimal",          shortLabel: "Minimal", score: 1 },
+    { label: "Some Elements",    shortLabel: "Some",    score: 2 },
+    { label: "Largely in Place", shortLabel: "Largely", score: 3 },
+    { label: "Fully in Place",   shortLabel: "Fully",   score: 4 }
+  ],
+
+  sections: [
+    {
+      id: "A", title: "Enterprise Purpose",
+      desc: "Board structure, strategy, culture and governance foundations",
+      maxScore: 48, conditional: false,
+      questions: [
+        "There is an up-to-date board charter in place appropriate to the life-stage of the organisation and its current structure.",
+        "There is an up-to-date delegation of authority policy in place, which is effectively monitored.",
+        "The managing director's report effectively communicates status, identifies issues, and clearly indicates a linkage to the business plan.",
+        "Board packs are structured and used effectively to guide the board to make decisions and hold those authorised to make decisions accountable.",
+        "The board calendar is up-to-date and relevant for the timing requirements of the enterprise and its strategic focus.",
+        "All board meeting dates (and committee dates if applicable) for the year are scheduled in directors' diaries and align with the board calendar.",
+        "The organisation has an up-to-date strategy (identifying the company's purpose and medium-term vision) and a business plan (identifying the necessary next steps) that guides its focus and direction.",
+        "The board ensures a strategic focus in every board meeting to ensure that board papers relevant to the theme agreed upon for that meeting are prepared and that necessary key strategic issues are addressed proactively.",
+        "There is clarity regarding the organisation's culture, values, and beliefs.",
+        "The culture and values of the organisation are demonstrated by the board, setting the appropriate tone for the rest of the organisation to follow.",
+        "The board's conduct is characterised by trust, respect, candour, professionalism, accountability, diligence and commitment.",
+        "The organisation has developed a culture of accountability for performance."
+      ]
+    },
+    {
+      id: "B", title: "Committees",
+      desc: "Complete only where the board has committee structures in place",
+      maxScore: 8, conditional: true,
+      questions: [
+        "The board committees (where appropriate) have approved terms of reference.",
+        "The board committees (where appropriate) have an agreed work plan for the year and are making good progress against that plan."
+      ]
+    },
+    {
+      id: "C", title: "Accountability for Performance",
+      desc: "Board meeting effectiveness, director conduct and performance management",
+      maxScore: 56, conditional: false,
+      questions: [
+        "The chairman and managing director meet before every board meeting, and this engagement delivers value to the board's focus and preparation, as well as enhancing the relationship between the board and management.",
+        "Independent directors meet before every board meeting and utilise this engagement to focus on value creation and enhance effective governance implementation.",
+        "The board is effective at passing resolutions based on thorough discussions and the information presented in board papers.",
+        "Shareholder-managers demonstrate their acceptance of the authority of the board.",
+        "There is a succession plan in place for the chief executive and this plan is proceeding as designed.",
+        "The chief executive/managing director has KPIs (Key Performance Indicators) in place and is held accountable for their performance against these indicators.",
+        "Board papers are distributed to the board at least seven working days prior to each board meeting.",
+        "An updated performance or measurement dashboard is provided in every set of board papers.",
+        "The measurement dashboard is used effectively and enables the board to predict the likely future performance of the organisation.",
+        "The chief executive/managing director's report is well-designed to be substantially comprehensive and provide an accurate reflection of the performance of the organisation.",
+        "Every board meeting takes place.",
+        "Directors attend every scheduled board meeting.",
+        "All directors of the board are prompt at reviewing circulated minutes and providing feedback, ideally within two working days.",
+        "Directors are rotated every three years or as per the board charter."
+      ]
+    },
+    {
+      id: "D", title: "Sustainability",
+      desc: "Stakeholder engagement, risk management and environmental responsibility",
+      maxScore: 56, conditional: false,
+      questions: [
+        "All relevant and strategic (material) internal and external stakeholders have been identified.",
+        "Stakeholder requirements (needs, interests, and expectations) are regularly assessed and understood to ensure the delivery of long-term, sustainable benefits.",
+        "There is a strategic approach to stakeholder engagement that ensures that the board and the rest of the organisation engage with stakeholders appropriately.",
+        "The organisation holds an annual general meeting every year.",
+        "The annual general meeting is effective at formally engaging shareholders.",
+        "The expectations of shareholders are understood, including both financial and non-financial outcomes, and the board manages these expectations so that they are more realistic where necessary.",
+        "The value that the organisation seeks is sustainable over time and meets the needs and expectations of shareholders, stakeholders and interested parties alike.",
+        "The audited annual financial statements are available for the previous year-end.",
+        "The board has determined the organisation's risk appetite and tolerance levels across all dimensions of the organisation's operations and performance.",
+        "A risk framework has been defined and implemented in line with this risk appetite and tolerance.",
+        "This risk framework facilitates the regular examination of both the internal operations of the organisation and the external environment to identify risks and implement mitigation strategies.",
+        "All risks are managed appropriately in line with the risk management framework.",
+        "The organisation acts in a socially responsible manner and delivers on its Corporate Social Responsibility (CSR) plan.",
+        "The organisation operates in an environmentally sustainable manner and reports on its environmental impact."
+      ]
+    },
+    {
+      id: "E", title: "Conformance",
+      desc: "Legal compliance, financial oversight and continuous improvement",
+      maxScore: 56, conditional: false,
+      questions: [
+        "Directors understand the contents of the organisation's incorporation and founding documents (organisation constitution or memorandum of incorporation or other such documents).",
+        "The appointed directors have been duly registered as directors of the organisation with the relevant companies' commission.",
+        "Each board director maintains an up-to-date conflict of interest register.",
+        "The organisation's directors' and officers' liability insurance is current and sufficient.",
+        "There is a regular policy review process that enables the board to receive, review and approve both new and updated organisation policies on a regular basis.",
+        "The board, and each individual director, understand the financial model, activities and performance of the organisation.",
+        "The monthly financial measures that are tracked are up-to-date and actively monitored.",
+        "The financial report includes an income statement, balance sheet, cash flow forecast and financial ratios.",
+        "The monthly financial reports indicate that profitability, business value and solvency are improving.",
+        "The organisation has met solvency requirements.",
+        "The executive team has the necessary financial understanding and competence, supported by a finance manager, chief financial officer or outsourced provider who leads this element of the organisation's management.",
+        "An objective and regular operational assessment is actively used to monitor and evaluate organisation performance and focus ongoing improvement activity within the organisation.",
+        "An objective and regular governance assessment or evaluation is actively used by the board to monitor its own performance and cultivate a culture of continuous improvement of the board.",
+        "Directors regularly attend director training and continuous professional development, and demonstrate their commitment to continuous learning."
+      ]
+    }
+  ],
+
+  /* Maturity bands — named with the mountain-climbing metaphor */
+  maturityBands: [
+    { min: 0,   max: 24, cls: "mb-base",   icon: "⛺", name: "Base Camp",          desc: "Governance foundations are largely absent. Urgent attention is needed to establish core structures before the ascent can begin." },
+    { min: 25,  max: 49, cls: "mb-camp2",  icon: "🧗", name: "Camp 2 — Ascending", desc: "Some elements are in place but significant gaps remain. A focused implementation plan is required to build governance momentum." },
+    { min: 50,  max: 69, cls: "mb-camp3",  icon: "🏔️", name: "Camp 3 — Midway",    desc: "Governance is partially established with meaningful progress. Targeted development will close the remaining gaps and accelerate performance." },
+    { min: 70,  max: 84, cls: "mb-ridge",  icon: "🗻", name: "Summit Ridge",        desc: "Governance is largely in place and functioning well. Refinement and continuous improvement are the priorities at this elevation." },
+    { min: 85,  max: 100, cls: "mb-summit",icon: "🏔️", name: "Summit",              desc: "Governance is comprehensively implemented and operating at the highest level. Maintain the altitude and mentor others on the ascent." }
+  ]
+};
+
+/* ============================================================
+   APPLICATION STATE
+   ============================================================ */
+let state = {
+  respondent: { name: "", org: "", role: "", date: "" },
+  includeCommittees: false,
+  answers: {},   // key: "sectionId-qIndex" => score (0-4) or null
+  currentSection: 0
+};
+
+let lastSectionIdx = 0;
+
+/* ============================================================
+   PERSISTENCE  (localStorage)
+   CIRCLE.SO INTEGRATION NOTE:
+   Replace localStorage calls below with your webhook/API calls
+   to persist responses per Circle member.
+   Webhook endpoint placeholder:  POST /api/diagnostic/save
+   ============================================================ */
+function saveProgress() {
+  try {
+    localStorage.setItem('sirdar_diagnostic_v2', JSON.stringify(state));
+    flashSave();
+  } catch(e) { console.warn('Save failed', e); }
+}
+
+function loadProgress() {
+  try {
+    const saved = localStorage.getItem('sirdar_diagnostic_v2');
+    if (saved) { state = JSON.parse(saved); return true; }
+  } catch(e) {}
+  return false;
+}
+
+function flashSave() {
+  const btn = document.getElementById('btn-save');
+  if (!btn) return;
+  const orig = btn.textContent;
+  btn.textContent = '✓ Saved';
+  setTimeout(() => { btn.textContent = orig; }, 1400);
+}
+
+/* ============================================================
+   SCORING ENGINE — replicates spreadsheet exactly
+   ============================================================ */
+function getScore(sectionId, qIdx) {
+  const key = sectionId + '-' + qIdx;
+  const v = state.answers[key];
+  return (v === null || v === undefined) ? null : v;
+}
+
+function sectionTotal(sectionId) {
+  const sec = CONFIG.sections.find(s => s.id === sectionId);
+  if (!sec) return 0;
+  let total = 0;
+  sec.questions.forEach((_, i) => {
+    const s = getScore(sectionId, i);
+    if (s !== null) total += s;
+  });
+  return total;
+}
+
+function committeesNA() {
+  // N/A if no committees question has been answered
+  const sec = CONFIG.sections.find(s => s.id === 'B');
+  if (!state.includeCommittees) return true;
+  return sec.questions.every((_, i) => getScore('B', i) === null);
+}
+
+function grandTotal() {
+  const a = sectionTotal('A');
+  const c = sectionTotal('C');
+  const d = sectionTotal('D');
+  const e = sectionTotal('E');
+  if (committeesNA()) return a + c + d + e;
+  return a + sectionTotal('B') + c + d + e;
+}
+
+function maxPossible() {
+  return committeesNA() ? 216 : 224;
+}
+
+function normalisedScore() {
+  return grandTotal() / maxPossible();
+}
+
+function sectionPct(sectionId) {
+  return sectionTotal(sectionId) / CONFIG.sections.find(s => s.id === sectionId).maxScore;
+}
+
+/* ============================================================
+   URL PARAMETER HELPER
+   CIRCLE.SO INTEGRATION: ?name=Jane+Smith&org=Acme+Corp
+   ============================================================ */
+function getURLParam(key) {
+  return new URLSearchParams(window.location.search).get(key) || '';
+}
+
+/* ============================================================
+   SCREENS
+   ============================================================ */
+function show(id) {
+  ['screen-cover','screen-questionnaire','screen-review','screen-results'].forEach(s => {
+    document.getElementById(s).classList.add('hidden');
+  });
+  document.getElementById(id).classList.remove('hidden');
+}
+
+/* ============================================================
+   COVER / START
+   ============================================================ */
+function initCover() {
+  // Pre-populate from URL params (Circle.so integration)
+  const urlName = getURLParam('name');
+  const urlOrg  = getURLParam('org');
+  if (urlName) document.getElementById('input-name').value = urlName;
+  if (urlOrg)  document.getElementById('input-org').value  = urlOrg;
+
+  // Pre-populate from saved state
+  if (state.respondent.name) document.getElementById('input-name').value = state.respondent.name;
+  if (state.respondent.org)  document.getElementById('input-org').value  = state.respondent.org;
+  if (state.respondent.role) document.getElementById('input-role').value = state.respondent.role;
+  if (state.respondent.date) document.getElementById('input-date').value = state.respondent.date;
+  document.getElementById('input-committees').checked = state.includeCommittees;
+}
+
+function startDiagnostic() {
+  state.respondent.name = document.getElementById('input-name').value.trim();
+  state.respondent.org  = document.getElementById('input-org').value.trim();
+  state.respondent.role = document.getElementById('input-role').value.trim();
+  state.respondent.date = document.getElementById('input-date').value.trim();
+  state.includeCommittees = document.getElementById('input-committees').checked;
+
+  saveProgress();
+  buildQuestionnaire();
+  show('screen-questionnaire');
+  showSection(state.currentSection || 0);
+  document.getElementById('topbar-progress').classList.remove('hidden');
+  document.getElementById('btn-save').classList.remove('hidden');
+}
+
+/* ============================================================
+   QUESTIONNAIRE BUILD
+   ============================================================ */
+function buildQuestionnaire() {
+  buildSidebarNav();
+  buildSectionBlocks();
+}
+
+function buildSidebarNav() {
+  const list = document.getElementById('snav-list');
+  list.innerHTML = '';
+  CONFIG.sections.forEach((sec, idx) => {
+    if (sec.conditional && !state.includeCommittees) return;
+    const li = document.createElement('li');
+    li.className = 'snav-item';
+    li.id = 'snav-' + idx;
+    const answered = countAnswered(sec.id);
+    const total    = sec.questions.length;
+    li.innerHTML = `<button onclick="showSection(${idx})">
+      <span class="snav-dot"></span>
+      <span>${sec.title}</span>
+      <span class="snav-count">${answered}/${total}</span>
+    </button>`;
+    list.appendChild(li);
+  });
+}
+
+function buildSectionBlocks() {
+  const content = document.getElementById('q-content');
+  content.innerHTML = '';
+  CONFIG.sections.forEach((sec, idx) => {
+    if (sec.conditional && !state.includeCommittees) return;
+    const div = document.createElement('div');
+    div.className = 'section-block';
+    div.id = 'section-block-' + idx;
+    div.innerHTML = buildSectionHTML(sec, idx);
+    content.appendChild(div);
+  });
+}
+
+function buildSectionHTML(sec, idx) {
+  const totalSecs = CONFIG.sections.filter(s => !s.conditional || state.includeCommittees).length;
+  let html = `
+    <div class="section-header">
+      <div class="section-letter">${sec.id}</div>
+      <div class="section-header-text">
+        <div class="section-tag">Section ${sec.id} of ${totalSecs === 5 ? 'E' : 'E'}</div>
+        <div class="section-title">${sec.title}</div>
+        <div class="section-desc">${sec.desc}</div>
+      </div>
+    </div>
+    <div class="section-progress-wrap" id="sec-prog-wrap-${idx}">
+      <div class="section-progress-bar"><div class="section-progress-fill" id="sec-prog-${idx}" style="width:0%"></div></div>
+      <div class="section-progress-text"><span id="sec-prog-text-${idx}">0</span>/${sec.questions.length} answered</div>
+    </div>
+  `;
+
+  if (sec.conditional) {
+    html += `<div class="cond-notice">
+      <span class="cond-icon">ℹ️</span>
+      <span>Complete this section only if your organisation has board committee structures in place. If not applicable, leave all questions unanswered — this section will be excluded from your score.</span>
+    </div>`;
+  }
+
+  sec.questions.forEach((q, qIdx) => {
+    const key = sec.id + '-' + qIdx;
+    const score = getScore(sec.id, qIdx);
+    const isAnswered = score !== null;
+    html += `<div class="q-card ${isAnswered ? 'answered' : ''}" id="qcard-${key}">
+      <div class="q-inner">
+        <div class="q-top">
+          <div class="q-num" id="qnum-${key}">${qIdx + 1}</div>
+          <div class="q-text">${q}</div>
+        </div>
+        <div class="options-row">`;
+    CONFIG.maturityLevels.forEach(level => {
+      const sel = score === level.score;
+      html += `<label class="opt-label ${sel ? 'selected' : ''}" id="optlabel-${key}-${level.score}" onclick="selectAnswer('${sec.id}',${qIdx},${level.score})">
+        <input type="radio" name="q-${key}" value="${level.score}" ${sel ? 'checked' : ''}>
+        <div class="opt-radio"></div>
+        <div class="opt-text">${level.shortLabel}</div>
+        <div class="opt-score">${level.score}</div>
+      </label>`;
+    });
+    html += `</div></div></div>`;
+  });
+
+  // nav buttons
+  const prevIdx = getPrevIdx(idx);
+  const nextIdx = getNextIdx(idx);
+  const isLast  = nextIdx === -1;
+  html += `<div class="section-nav-btns">
+    <div>${prevIdx >= 0 ? `<button class="btn btn-secondary" onclick="showSection(${prevIdx})">← Previous</button>` : '<span></span>'}</div>
+    <div style="display:flex;align-items:center;gap:.75rem">
+      <span class="unanswered-pill hidden" id="unanswered-pill-${idx}"></span>
+      ${isLast
+        ? `<button class="btn btn-summit" onclick="goToReview()">Review Answers →</button>`
+        : `<button class="btn btn-primary" onclick="showSection(${nextIdx})">Next Section →</button>`
+      }
+    </div>
+  </div>`;
+
+  return html;
+}
+
+function getPrevIdx(idx) {
+  const active = getActiveSections();
+  const pos = active.indexOf(idx);
+  return pos > 0 ? active[pos - 1] : -1;
+}
+
+function getNextIdx(idx) {
+  const active = getActiveSections();
+  const pos = active.indexOf(idx);
+  return pos < active.length - 1 ? active[pos + 1] : -1;
+}
+
+function getActiveSections() {
+  return CONFIG.sections.map((s, i) => ({s, i}))
+    .filter(({s}) => !s.conditional || state.includeCommittees)
+    .map(({i}) => i);
+}
+
+/* ============================================================
+   ANSWER SELECTION
+   ============================================================ */
+function selectAnswer(sectionId, qIdx, score) {
+  const key = sectionId + '-' + qIdx;
+
+  // Deselect all options for this question
+  CONFIG.maturityLevels.forEach(level => {
+    const lbl = document.getElementById('optlabel-' + key + '-' + level.score);
+    if (lbl) lbl.classList.remove('selected');
+  });
+
+  // Select chosen
+  const chosen = document.getElementById('optlabel-' + key + '-' + score);
+  if (chosen) chosen.classList.add('selected');
+
+  // Store
+  state.answers[key] = score;
+
+  // Update card
+  const card = document.getElementById('qcard-' + key);
+  if (card) card.classList.add('answered');
+  const num = document.getElementById('qnum-' + key);
+  if (num) num.style.background = 'var(--red)';
+
+  // Update progress
+  updateSectionProgress();
+  updateTopbarProgress();
+  saveProgress();
+}
+
+function updateSectionProgress() {
+  CONFIG.sections.forEach((sec, idx) => {
+    if (sec.conditional && !state.includeCommittees) return;
+    const answered = countAnswered(sec.id);
+    const total = sec.questions.length;
+    const pct = total > 0 ? (answered / total) * 100 : 0;
+
+    const bar = document.getElementById('sec-prog-' + idx);
+    const txt = document.getElementById('sec-prog-text-' + idx);
+    if (bar) bar.style.width = pct + '%';
+    if (txt) txt.textContent = answered;
+
+    const navItem = document.getElementById('snav-' + idx);
+    if (navItem) {
+      const countEl = navItem.querySelector('.snav-count');
+      if (countEl) countEl.textContent = answered + '/' + total;
+      if (answered === total) navItem.classList.add('done');
+      else navItem.classList.remove('done');
+    }
+  });
+}
+
+function updateTopbarProgress() {
+  const active = getActiveSections();
+  let total = 0, answered = 0;
+  active.forEach(idx => {
+    const sec = CONFIG.sections[idx];
+    total += sec.questions.length;
+    answered += countAnswered(sec.id);
+  });
+  const el = document.getElementById('topbar-progress');
+  if (el) el.innerHTML = `<span>${answered}</span> / ${total} answered`;
+}
+
+function countAnswered(sectionId) {
+  const sec = CONFIG.sections.find(s => s.id === sectionId);
+  if (!sec) return 0;
+  return sec.questions.filter((_, i) => getScore(sectionId, i) !== null).length;
+}
+
+/* ============================================================
+   SECTION DISPLAY
+   ============================================================ */
+function showSection(idx) {
+  document.querySelectorAll('.section-block').forEach(el => el.classList.remove('visible'));
+  document.querySelectorAll('.snav-item').forEach(el => el.classList.remove('active'));
+
+  const block = document.getElementById('section-block-' + idx);
+  if (block) block.classList.add('visible');
+
+  const nav = document.getElementById('snav-' + idx);
+  if (nav) nav.classList.add('active');
+
+  state.currentSection = idx;
+  lastSectionIdx = idx;
+  saveProgress();
+  updateSectionProgress();
+  updateTopbarProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showQuestionnaire(idx) {
+  show('screen-questionnaire');
+  showSection(idx !== undefined ? idx : state.currentSection);
+}
+
+/* ============================================================
+   REVIEW
+   ============================================================ */
+function goToReview() {
+  buildReview();
+  show('screen-review');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function buildReview() {
+  const container = document.getElementById('review-content');
+  let html = '';
+  const active = getActiveSections();
+
+  active.forEach(idx => {
+    const sec = CONFIG.sections[idx];
+    const isNA = sec.conditional && committeesNA();
+    html += `<div class="review-section">
+      <div class="review-section-hd">
+        <div style="display:flex;align-items:center;gap:.6rem">
+          <span class="r-letter">${sec.id}</span>
+          <span>${sec.title}</span>
+        </div>
+        <div>
+          ${isNA ? '<span class="chip chip-na">N/A</span>' :
+            `<span style="margin-right:.75rem;font-family:var(--font-head);font-size:.78rem;color:rgba(255,255,255,.5)">Total: ${sectionTotal(sec.id)}/${sec.maxScore}</span>`}
+          <button class="r-edit" onclick="showQuestionnaire(${idx})">Edit</button>
+        </div>
+      </div>
+      <div class="review-table-wrap"><table class="review-table">
+        <thead><tr><th>#</th><th>Statement</th><th>Maturity Level</th><th>Score</th></tr></thead>
+        <tbody>`;
+
+    sec.questions.forEach((q, qIdx) => {
+      const score = getScore(sec.id, qIdx);
+      const level = score !== null ? CONFIG.maturityLevels[score] : null;
+      html += `<tr>
+        <td>${qIdx + 1}</td>
+        <td>${q}</td>
+        <td>${level ? level.label : '<span class="unanswered-note">Not answered</span>'}</td>
+        <td>${score !== null ? `<span class="chip chip-${score}">${score}</span>` : '<span class="chip chip-na">—</span>'}</td>
+      </tr>`;
+    });
+
+    html += '</tbody></table></div></div>';
+  });
+
+  container.innerHTML = html;
+}
+
+/* ============================================================
+   RESULTS
+   ============================================================ */
+function generateResults() {
+  buildResults();
+  show('screen-results');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function buildResults() {
+  const gt     = grandTotal();
+  const max    = maxPossible();
+  const pct    = normalisedScore() * 100;
+  const bandIdx = CONFIG.maturityBands.findIndex(b => pct >= b.min && pct <= b.max);
+  const band   = CONFIG.maturityBands[Math.max(0, bandIdx)];
+  const r      = state.respondent;
+  const compNA = committeesNA();
+  const active = getActiveSections();
+
+  /* ── SHARED HERO (shown on both tabs) ── */
+  const hero = `<div class="results-hero">
+    <svg class="results-hero-mountains" viewBox="0 0 600 300" preserveAspectRatio="xMaxYMax slice" fill="white" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="0,300 100,100 180,170 290,30 400,150 480,70 600,130 600,300"/>
+    </svg>
+    <div style="position:relative;z-index:2">
+      <div class="results-eyebrow">Governance Implementation Diagnostic — Results</div>
+      <div class="results-name">${r.name || 'Diagnostic Results'}</div>
+      <div class="results-meta">${[r.org, r.role, r.date].filter(Boolean).join('  ·  ')}</div>
+      <div class="score-cards">
+        <div class="score-card">
+          <div class="score-card-label">Grand Total</div>
+          <div class="score-card-value">${gt}</div>
+          <div class="score-card-sub">out of ${max}</div>
+        </div>
+        <div class="score-card">
+          <div class="score-card-label">Normalised Score</div>
+          <div class="score-card-value">${normalisedScore().toFixed(3)}</div>
+          <div class="score-card-sub">decimal (÷ ${max})</div>
+        </div>
+        <div class="score-card">
+          <div class="score-card-label">Overall Score</div>
+          <div class="score-card-value">${pct.toFixed(1)}%</div>
+          <div class="score-card-sub">governance maturity</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  /* ── TABS ── */
+  const tabs = `<div class="report-tabs">
+    <button class="report-tab active" id="tab-client" onclick="switchTab('client')">📋 Client Report</button>
+    <button class="report-tab consultant-tab" id="tab-consultant" onclick="switchTab('consultant')">🔒 Consultant Report</button>
+  </div>`;
+
+  /* ══════════════════════════════════════════════════
+     CLIENT PANEL
+  ══════════════════════════════════════════════════ */
+  let client = '';
+
+  /* Maturity band */
+  client += `<div class="maturity-band ${band.cls}">
+    <div class="mb-icon">${band.icon}</div>
+    <div>
+      <div class="mb-label">Your Current Position</div>
+      <div class="mb-title">${band.name}</div>
+      <div class="mb-desc">${band.desc}</div>
+    </div>
+  </div>`;
+
+  /* MOUNTAIN ASCENT VISUALISER */
+  client += buildAscentVisualiser(bandIdx, pct);
+
+  /* Committees tag */
+  client += `<div class="${compNA ? 'committees-tag ct-excluded' : 'committees-tag ct-included'}">
+    ${compNA ? '○ Committees: Not Included (N/A)' : '✓ Committees: Included in Score'}
+  </div>`;
+
+  /* Section scores */
+  client += `<div class="findings-title">Section Scores</div><div class="section-results-grid">`;
+  active.forEach(idx => {
+    const sec = CONFIG.sections[idx];
+    const isNA = sec.conditional && compNA;
+    const tot  = sectionTotal(sec.id);
+    const pctS = isNA ? 0 : (tot / sec.maxScore) * 100;
+    client += `<div class="src-card ${isNA ? 'na-card' : ''}">
+      <div class="src-top">
+        <div>
+          <div class="src-letter">${sec.id}</div>
+          <div class="src-title">${sec.title}</div>
+          <div class="src-max">Max: ${sec.maxScore} pts</div>
+        </div>
+        <div>
+          <div class="src-score">${isNA ? 'N/A' : tot}</div>
+          <div class="src-score-sub">${isNA ? 'excluded' : 'of ' + sec.maxScore}</div>
+        </div>
+      </div>
+      <div class="src-bar-bg"><div class="src-bar-fill" style="width:${pctS}%"></div></div>
+      <div class="src-pct">${isNA ? 'Not applicable' : pctS.toFixed(1) + '% of section maximum'}</div>
+    </div>`;
+  });
+  client += '</div>';
+
+  /* Findings */
+  client += buildFindings(active, compNA);
+
+  /* Scale note */
+  client += `<div class="scale-note">
+    <h3>Governance Maturity Scale — Sirdar Group</h3>
+    <div class="scale-grid">
+      <div class="sg-item"><div class="sg-range">0–24%</div><div class="sg-title">⛺ Base Camp</div><div class="sg-desc">Governance foundations largely absent</div></div>
+      <div class="sg-item"><div class="sg-range">25–49%</div><div class="sg-title">🧗 Camp 2 — Ascending</div><div class="sg-desc">Some elements present; significant gaps remain</div></div>
+      <div class="sg-item"><div class="sg-range">50–69%</div><div class="sg-title">🏔 Camp 3 — Midway</div><div class="sg-desc">Partial implementation with meaningful progress</div></div>
+      <div class="sg-item"><div class="sg-range">70–84%</div><div class="sg-title">🗻 Summit Ridge</div><div class="sg-desc">Largely in place; refinement required</div></div>
+      <div class="sg-item"><div class="sg-range">85–100%</div><div class="sg-title">🏔 Summit</div><div class="sg-desc">Comprehensive governance implementation</div></div>
+    </div>
+    <p style="font-size:.75rem;color:var(--muted);margin-top:.85rem;font-style:italic">Maturity bands are indicative. Your Sirdar consultant will provide a full interpretation and personalised development roadmap.</p>
+  </div>`;
+
+  /* Client actions */
+  client += `<div class="results-actions">
+    <button class="btn-print" onclick="window.print()">🖨 Print / Save PDF</button>
+    <button class="btn-restart" onclick="confirmRestart()">↺ New Diagnostic</button>
+  </div>`;
+
+  /* ══════════════════════════════════════════════════
+     CONSULTANT PANEL
+  ══════════════════════════════════════════════════ */
+  const consultant = buildConsultantPanel(gt, max, pct, band, bandIdx, active, compNA, r);
+
+  /* ── ASSEMBLE ── */
+  const html = hero + tabs
+    + `<div class="report-panel active" id="client-panel">${client}</div>`
+    + `<div class="report-panel" id="consultant-panel">${consultant}</div>`;
+
+  document.getElementById('results-content').innerHTML = html;
+}
+
+/* ── TAB SWITCHER ── */
+function switchTab(tab) {
+  document.getElementById('client-panel').classList.toggle('active', tab === 'client');
+  document.getElementById('consultant-panel').classList.toggle('active', tab === 'consultant');
+  document.getElementById('tab-client').classList.toggle('active', tab === 'client');
+  document.getElementById('tab-consultant').classList.toggle('active', tab === 'consultant');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ── MOUNTAIN ASCENT VISUALISER ── */
+function buildAscentVisualiser(currentBandIdx, pct) {
+  const bands = CONFIG.maturityBands;
+  const totalBands = bands.length;
+  /* SVG dimensions */
+  const W = 800, H = 300, PAD = 60;
+  const usableW = W - PAD * 2;
+
+  /* Mountain path points — each camp sits at a specific x,y along the slope */
+  /* Points: base-left → camps rising → summit peak */
+  /* x positions evenly spaced, y inversely proportional to altitude */
+  const peaks = [
+    { x: PAD,                  y: H - 40, label: '⛺ Base Camp',     pctLabel: '0%',   bandIdx: 0 },
+    { x: PAD + usableW * .25,  y: H - 105,label: '🧗 Camp 2',        pctLabel: '25%',  bandIdx: 1 },
+    { x: PAD + usableW * .5,   y: H - 165,label: '🏔 Camp 3',        pctLabel: '50%',  bandIdx: 2 },
+    { x: PAD + usableW * .7,   y: H - 220,label: '🗻 Summit Ridge',  pctLabel: '70%',  bandIdx: 3 },
+    { x: PAD + usableW,        y: H - 265,label: '🏔 Summit',         pctLabel: '85%',  bandIdx: 4 },
+  ];
+
+  /* Current position x based on pct */
+  const clampedPct = Math.min(Math.max(pct, 0), 100);
+  const currentX = PAD + (clampedPct / 100) * usableW;
+  /* interpolate y along mountain */
+  const currentY = H - 40 - (clampedPct / 100) * (265 - 40);
+
+  /* Mountain filled path */
+  const mountainPath = `M${PAD},${H} L${PAD},${H-40} ` +
+    peaks.map(p => `L${p.x},${p.y}`).join(' ') +
+    ` L${W - PAD + 20},${H} Z`;
+
+  /* Build SVG */
+  let svg = `<svg viewBox="0 0 ${W} ${H + 20}" xmlns="http://www.w3.org/2000/svg" class="ascent-svg-wrap" role="img" aria-label="Governance maturity ascent visualiser">
+    <defs>
+      <linearGradient id="mtnGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1a1a1a"/>
+        <stop offset="100%" stop-color="#3a3a3a"/>
+      </linearGradient>
+      <linearGradient id="progressGrad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#DA0000"/>
+        <stop offset="100%" stop-color="#ff4444"/>
+      </linearGradient>
+      <filter id="glow">
+        <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+        <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+
+    <!-- Mountain body -->
+    <path d="${mountainPath}" fill="url(#mtnGrad)" opacity=".9"/>
+
+    <!-- Camp marker vertical lines -->`;
+
+  peaks.forEach((p, i) => {
+    const isCurrentOrPast = i <= currentBandIdx;
+    svg += `<line x1="${p.x}" y1="${p.y}" x2="${p.x}" y2="${H}"
+      stroke="${isCurrentOrPast ? 'rgba(218,0,0,.35)' : 'rgba(255,255,255,.08)'}"
+      stroke-width="1" stroke-dasharray="3,4"/>`;
+  });
+
+  /* Progress trail along mountain slope */
+  const trailPoints = peaks.filter(p => p.x <= currentX);
+  if (trailPoints.length > 0) {
+    const trailPath = `M${PAD},${H-40} ` + trailPoints.map(p => `L${p.x},${p.y}`).join(' ') + ` L${currentX},${currentY}`;
+    svg += `<path d="${trailPath}" fill="none" stroke="url(#progressGrad)" stroke-width="3" stroke-linecap="round" opacity=".85"/>`;
+  }
+
+  /* Camp dots */
+  peaks.forEach((p, i) => {
+    const isPast    = i < currentBandIdx;
+    const isCurrent = i === currentBandIdx;
+    const isFuture  = i > currentBandIdx;
+    const fill = isCurrent ? '#DA0000' : isPast ? '#884400' : 'rgba(255,255,255,.15)';
+    const r    = isCurrent ? 7 : 5;
+    svg += `<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${fill}" stroke="${isCurrent ? '#fff' : 'rgba(255,255,255,.3)'}" stroke-width="1.5" ${isCurrent ? 'filter="url(#glow)"' : ''}/>`;
+  });
+
+  /* Current position marker */
+  svg += `<circle cx="${currentX}" cy="${currentY}" r="10" fill="#DA0000" stroke="#fff" stroke-width="2.5" filter="url(#glow)" opacity=".95"/>
+    <text x="${currentX}" y="${currentY + 1}" text-anchor="middle" dominant-baseline="middle" font-size="9" font-weight="800" fill="white">▲</text>`;
+
+  /* YOU ARE HERE label */
+  const labelX = Math.min(currentX + 14, W - 120);
+  const labelY = Math.max(currentY - 22, 14);
+  svg += `<rect x="${labelX - 4}" y="${labelY - 11}" width="100" height="20" rx="3" fill="#DA0000" opacity=".92"/>
+    <text x="${labelX + 46}" y="${labelY + 1}" text-anchor="middle" dominant-baseline="middle" font-family="'Barlow Condensed',sans-serif" font-size="9.5" font-weight="800" letter-spacing="1" text-transform="uppercase" fill="white">YOU ARE HERE</text>`;
+
+  /* Camp labels below line */
+  peaks.forEach((p, i) => {
+    const isCurrent = i === currentBandIdx;
+    const isFuture  = i > currentBandIdx;
+    const col = isCurrent ? '#DA0000' : isFuture ? 'rgba(255,255,255,.3)' : 'rgba(255,255,255,.5)';
+    const size = isCurrent ? 8.5 : 7.5;
+    const weight = isCurrent ? '800' : '600';
+    /* pct label above line */
+    svg += `<text x="${p.x}" y="${p.y - 14}" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-size="7" font-weight="700" fill="${col}" letter-spacing=".5">${p.pctLabel}</text>`;
+    /* name below chart */
+    svg += `<text x="${p.x}" y="${H + 14}" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-size="${size}" font-weight="${weight}" fill="${col}" letter-spacing=".5">${p.label}</text>`;
+  });
+
+  /* Current score label */
+  svg += `<text x="${currentX}" y="${H + 14}" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-size="8.5" font-weight="800" fill="#DA0000">${pct.toFixed(0)}%</text>`;
+
+  /* Dashed line to summit from current pos */
+  if (currentBandIdx < totalBands - 1) {
+    const nextPeaks = peaks.filter(p => p.x > currentX);
+    if (nextPeaks.length > 0) {
+      const dashPath = `M${currentX},${currentY} ` + nextPeaks.map(p => `L${p.x},${p.y}`).join(' ');
+      svg += `<path d="${dashPath}" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="2" stroke-dasharray="5,5"/>`;
+    }
+  }
+
+  svg += '</svg>';
+
+  return `<div class="ascent-wrap">
+    <div class="ascent-title">Your Governance Ascent</div>
+    ${svg}
+    <div class="ascent-legend">
+      <div class="aleg-item"><div class="aleg-dot" style="background:#DA0000"></div> Current position (${pct.toFixed(1)}%)</div>
+      <div class="aleg-item"><div class="aleg-dot" style="background:#884400"></div> Completed stages</div>
+      <div class="aleg-item"><div class="aleg-dot" style="background:rgba(0,0,0,.15);border:1.5px solid #ccc"></div> Stages ahead</div>
+      <div class="aleg-item" style="margin-left:auto;font-style:italic">Goal: reach the Summit</div>
+    </div>
+  </div>`;
+}
+
+/* ── CONSULTANT PANEL ── */
+function buildConsultantPanel(gt, max, pct, band, bandIdx, active, compNA, r) {
+  const date = new Date().toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'});
+  const criticalCount = active.reduce((acc, idx) => {
+    const sec = CONFIG.sections[idx];
+    if (sec.conditional && compNA) return acc;
+    return acc + sec.questions.filter((_,i) => { const s = getScore(sec.id,i); return s!==null && s<=1; }).length;
+  }, 0);
+  const unanswered = active.reduce((acc, idx) => {
+    const sec = CONFIG.sections[idx];
+    if (sec.conditional && compNA) return acc;
+    return acc + sec.questions.filter((_,i) => getScore(sec.id,i) === null).length;
+  }, 0);
+
+  let html = `<div class="consultant-wrap">
+    <div class="consultant-header">
+      <div class="consultant-header-left">
+        <div class="consultant-badge">🔒 Internal — Sirdar Group Use Only</div>
+        <div class="consultant-heading">Consultant Advisory Report</div>
+        <div class="consultant-date">Generated: ${date} &nbsp;|&nbsp; Respondent: ${r.name || '—'} &nbsp;|&nbsp; ${r.org || '—'}</div>
+      </div>
+    </div>
+
+    <!-- KEY METRICS -->
+    <div class="comment-section-title">Diagnostic Summary</div>
+    <div class="cons-data-grid">
+      <div class="cons-stat"><div class="cons-stat-label">Grand Total</div><div class="cons-stat-value">${gt}/${max}</div><div class="cons-stat-sub">normalised: ${(gt/max).toFixed(4)}</div></div>
+      <div class="cons-stat"><div class="cons-stat-label">Overall Score</div><div class="cons-stat-value">${pct.toFixed(1)}%</div><div class="cons-stat-sub">${band.name}</div></div>
+      <div class="cons-stat"><div class="cons-stat-label">Critical Gaps (0–1)</div><div class="cons-stat-value">${criticalCount}</div><div class="cons-stat-sub">require immediate attention</div></div>
+      <div class="cons-stat"><div class="cons-stat-label">Unanswered</div><div class="cons-stat-value">${unanswered}</div><div class="cons-stat-sub">scored as 0</div></div>
+      <div class="cons-stat"><div class="cons-stat-label">Committees</div><div class="cons-stat-value">${compNA ? 'N/A' : 'Included'}</div><div class="cons-stat-sub">max: ${max} pts</div></div>
+      <div class="cons-stat"><div class="cons-stat-label">Date Completed</div><div class="cons-stat-value" style="font-size:.95rem">${r.date || date}</div><div class="cons-stat-sub">&nbsp;</div></div>
+    </div>`;
+
+  /* Section data rows */
+  active.forEach(idx => {
+    const sec = CONFIG.sections[idx];
+    const isNA = sec.conditional && compNA;
+    const tot  = isNA ? null : sectionTotal(sec.id);
+    const pctS = isNA ? null : (tot / sec.maxScore * 100).toFixed(1);
+    html += `<div class="cons-stat" style="margin-bottom:.4rem">
+      <div class="cons-stat-label">${sec.id}: ${sec.title}</div>
+      <div class="cons-stat-value" style="font-size:1rem">${isNA ? 'N/A' : tot + '/' + sec.maxScore}</div>
+      <div class="cons-stat-sub">${isNA ? 'excluded' : pctS + '% of maximum'}</div>
+    </div>`;
+  });
+
+  /* CONSULTANT COMMENT BLOCKS */
+  html += `<div class="comment-section" style="margin-top:1.5rem">
+    <div class="comment-section-title">Executive Summary — Consultant's Assessment</div>
+    <textarea class="comment-box tall" placeholder="Summarise the overall governance maturity of this organisation. Note the key themes observed across the five dimensions and the overall impression of the board's current governance posture..."></textarea>
+  </div>
+
+  <div class="comment-section">
+    <div class="comment-section-title">Strengths Observed</div>
+    <textarea class="comment-box" placeholder="List the areas where the organisation demonstrates strong governance practice. Note any scores of 3–4 that are particularly notable and why..."></textarea>
+  </div>
+
+  <div class="comment-section">
+    <div class="comment-section-title">Priority Development Areas</div>
+    <textarea class="comment-box" placeholder="Identify the most critical gaps (scores 0–1) and explain the risk or impact of each. Prioritise by urgency and strategic importance..."></textarea>
+  </div>
+
+  <div class="comment-section">
+    <div class="comment-section-title">Recommended Next Steps — 90-Day Action Plan</div>
+    <textarea class="comment-box tall" placeholder="Provide 3–5 specific, actionable recommendations for the next 90 days. Be concrete: what should be done, by whom, and by when?"></textarea>
+  </div>
+
+  <div class="comment-section">
+    <div class="comment-section-title">Proposed Sirdar Engagement / Services</div>
+    <textarea class="comment-box" placeholder="Based on this diagnostic, outline the Sirdar services most relevant to this client's needs (e.g. Board Implementation, Governance Advisory, Applied Directorship Programme, Board Effectiveness Workshop)..."></textarea>
+  </div>
+
+  <div class="comment-section">
+    <div class="comment-section-title">Route to Summit — Sirdar's Development Roadmap</div>
+    <textarea class="comment-box tall" placeholder="Describe the phased journey from the client's current position (${band.name}) to the Summit. Outline what each phase entails, expected timelines, and milestones. Reference Sirdar's methodology where relevant..."></textarea>
+  </div>`;
+
+  /* PER-QUESTION DETAIL TABLE */
+  html += `<div class="comment-section">
+    <div class="comment-section-title">Question-Level Detail with Consultant Notes</div>`;
+
+  active.forEach(idx => {
+    const sec = CONFIG.sections[idx];
+    if (sec.conditional && compNA) return;
+    html += `<div style="margin-bottom:1rem">
+      <div style="font-family:var(--font-head);font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:.4rem">Section ${sec.id}: ${sec.title}</div>
+      <div class="cons-q-table-wrap"><table class="cons-q-table">
+        <thead><tr><th>#</th><th>Statement</th><th>Score</th><th>Consultant Note</th></tr></thead>
+        <tbody>`;
+    sec.questions.forEach((q, qIdx) => {
+      const score = getScore(sec.id, qIdx);
+      const level = score !== null ? CONFIG.maturityLevels[score] : null;
+      const chipCls = score !== null ? `chip chip-${score}` : 'chip chip-na';
+      const chipTxt = score !== null ? score : '—';
+      html += `<tr>
+        <td style="color:rgba(255,255,255,.4)">${qIdx+1}</td>
+        <td>${q}</td>
+        <td><span class="${chipCls}">${chipTxt}</span>${level ? `<br><span style="font-size:.65rem;color:rgba(255,255,255,.3)">${level.shortLabel}</span>` : ''}</td>
+        <td><input class="cons-comment-input" type="text" placeholder="Add note..."></td>
+      </tr>`;
+    });
+    html += '</tbody></table></div></div>';
+  });
+
+  html += `</div>`; /* end per-question comment section */
+
+  /* Consultant actions */
+  html += `<div style="display:flex;gap:.75rem;margin-top:1rem;flex-wrap:wrap">
+    <button class="btn-print" onclick="window.print()" style="border-color:rgba(255,255,255,.15);color:rgba(255,255,255,.5)">🖨 Print Consultant Report</button>
+    <!-- CIRCLE.SO INTEGRATION: Hook this button to POST consultant notes to your CRM -->
+    <button class="btn-print" onclick="alert('Webhook integration point — connect to your CRM or Circle.so backend here.')" style="border-color:rgba(255,255,255,.15);color:rgba(255,255,255,.5)">📤 Submit to CRM</button>
+  </div>`;
+
+  html += '</div>'; /* end consultant-wrap */
+  return html;
+}
+
+function buildFindings(active, compNA) {
+  let critical = [], develop = [], strong = [];
+
+  active.forEach(idx => {
+    const sec = CONFIG.sections[idx];
+    if (sec.conditional && compNA) return;
+    sec.questions.forEach((q, qIdx) => {
+      const score = getScore(sec.id, qIdx);
+      if (score === null) return;
+      const entry = { sec: sec.id, secTitle: sec.title, q, score, qIdx };
+      if (score <= 1) critical.push(entry);
+      else if (score === 2) develop.push(entry);
+      else if (score >= 3) strong.push(entry);
+    });
+  });
+
+  let html = '';
+
+  if (critical.length > 0) {
+    html += `<div class="findings-section">
+      <div class="findings-title">Priority Actions — Critical Gaps (Score 0–1)</div>`;
+    critical.forEach(f => {
+      html += `<div class="finding-row">
+        <div class="finding-badge fb-critical">${f.sec}${f.qIdx+1} · ${f.score === 0 ? 'Non-Existent' : 'Minimal'}</div>
+        <div>
+          <div class="finding-text">${f.q}</div>
+          <div class="finding-q">${f.secTitle} — Q${f.qIdx+1}</div>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+  }
+
+  if (develop.length > 0) {
+    html += `<div class="findings-section">
+      <div class="findings-title">Development Opportunities (Score 2)</div>`;
+    develop.forEach(f => {
+      html += `<div class="finding-row">
+        <div class="finding-badge fb-develop">${f.sec}${f.qIdx+1} · Some Elements</div>
+        <div>
+          <div class="finding-text">${f.q}</div>
+          <div class="finding-q">${f.secTitle} — Q${f.qIdx+1}</div>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+  }
+
+  if (strong.length > 0) {
+    html += `<div class="findings-section">
+      <div class="findings-title">Strengths (Score 3–4)</div>`;
+    strong.slice(0, 8).forEach(f => {
+      html += `<div class="finding-row">
+        <div class="finding-badge fb-good">${f.sec}${f.qIdx+1} · ${f.score === 4 ? 'Fully' : 'Largely'}</div>
+        <div>
+          <div class="finding-text">${f.q}</div>
+          <div class="finding-q">${f.secTitle} — Q${f.qIdx+1}</div>
+        </div>
+      </div>`;
+    });
+    if (strong.length > 8) html += `<div style="font-size:.78rem;color:var(--muted);padding:.5rem 1rem">+ ${strong.length - 8} more strengths</div>`;
+    html += '</div>';
+  }
+
+  return html;
+}
+
+/* buildAdminSection removed — replaced by buildConsultantPanel in buildResults() */
+
+/* ============================================================
+   UTILITY
+   ============================================================ */
+function confirmRestart() {
+  if (Object.keys(state.answers).length === 0) { location.reload(); return; }
+  if (confirm('Start a new diagnostic? Your current answers will be cleared.')) {
+    localStorage.removeItem('sirdar_diagnostic_v2');
+    location.reload();
+  }
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  const hasSaved = loadProgress();
+  initCover();
+
+  if (hasSaved && Object.keys(state.answers).length > 0) {
+    // Offer to resume
+    const resume = confirm('A saved diagnostic was found. Resume where you left off?');
+    if (resume) {
+      buildQuestionnaire();
+      show('screen-questionnaire');
+      showSection(state.currentSection || 0);
+      document.getElementById('topbar-progress').classList.remove('hidden');
+      document.getElementById('btn-save').classList.remove('hidden');
+    }
+  }
+
+  // Auto-save every 60 seconds
+  setInterval(saveProgress, 60000);
+});
+</script>
+</body>
+</html>
